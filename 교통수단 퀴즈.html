@@ -1,0 +1,458 @@
+import React, { useState } from 'react';
+import { ChevronRight, HelpCircle, CheckCircle, RotateCcw, Play, Star } from 'lucide-react';
+
+// 퀴즈 데이터 (20문제) - 데이터는 동일합니다.
+const quizData = [
+  {
+    id: 1,
+    answer: "돛단배",
+    hints: [
+      "물길을 이용해요.",
+      "여러 사람이 탈 수도 있고 짐을 싣기도 해요.",
+      "바람의 힘을 이용해서 움직여요.",
+      "넓은 천(돛)이 달려 있어요."
+    ]
+  },
+  {
+    id: 2,
+    answer: "말",
+    hints: [
+      "살아있는 동물이에요.",
+      "다리가 네 개이고, 달리는 속도가 아주 빨라요.",
+      "옛날 파발마는 이 동물을 타고 소식을 전했어요.",
+      "당근과 각설탕을 좋아해요."
+    ]
+  },
+  {
+    id: 3,
+    answer: "가마",
+    hints: [
+      "사람의 힘으로 움직여요.",
+      "앞뒤에서 사람들이 손잡이를 잡고 들어 올려요.",
+      "지붕이 있고 작은 방처럼 생겼어요.",
+      "옛날에 높은 벼슬을 한 사람이나 혼례 때 신부가 탔어요."
+    ]
+  },
+  {
+    id: 4,
+    answer: "지게",
+    hints: [
+      "사람이 직접 운반하는 도구예요.",
+      "주로 짐을 나를 때 사용해요.",
+      "나무로 만들었고, 등에 짊어져요.",
+      "내려놓을 때 지팡이(작대기)로 받쳐두어요."
+    ]
+  },
+  {
+    id: 5,
+    answer: "달구지",
+    hints: [
+      "바퀴가 달려 있어요.",
+      "농촌에서 짐을 나를 때 많이 썼어요.",
+      "동물의 힘을 이용해요.",
+      "주로 소가 앞에서 끌어요."
+    ]
+  },
+  {
+    id: 6,
+    answer: "뗏목",
+    hints: [
+      "물 위를 다녀요.",
+      "나무들을 나란히 엮어서 만들었어요.",
+      "모양이 평평해요.",
+      "긴 막대기로 물을 밀어서 움직여요."
+    ]
+  },
+  {
+    id: 7,
+    answer: "전차",
+    hints: [
+      "땅 위에 놓인 철길(레일) 위를 달려요.",
+      "전기의 힘으로 움직여요.",
+      "옛날 서울 시내를 돌아다니던 대중교통이에요.",
+      "모양은 기차와 비슷하지만 도심 속 도로를 다녔어요."
+    ]
+  },
+  {
+    id: 8,
+    answer: "비행기",
+    hints: [
+      "하늘을 날아다녀요.",
+      "날개가 달려 있어요.",
+      "매우 먼 거리를 아주 빠르게 갈 수 있어요.",
+      "라이트 형제가 처음으로 동력 비행에 성공했어요."
+    ]
+  },
+  {
+    id: 9,
+    answer: "증기선",
+    hints: [
+      "물 위를 다니는 큰 배예요.",
+      "바람이 없어도 움직일 수 있어요.",
+      "뜨거운 증기의 힘(스팀)을 이용해요.",
+      "굴뚝에서 검은 연기를 내뿜으며 다녀요."
+    ]
+  },
+  {
+    id: 10,
+    answer: "인력거",
+    hints: [
+      "바퀴가 두 개 달려 있어요.",
+      "사람이 타는 의자처럼 생겼어요.",
+      "앞에서 사람이 직접 손잡이를 잡고 끌어요.",
+      "개화기 때 택시처럼 이용했어요."
+    ]
+  },
+  {
+    id: 11,
+    answer: "마차",
+    hints: [
+      "바퀴가 달린 수레예요.",
+      "서양 동화 속 신데렐라가 탔던 호박 이것!",
+      "말이 앞에서 끌어요.",
+      "여러 사람이 편안하게 앉아서 갈 수 있어요."
+    ]
+  },
+  {
+    id: 12,
+    answer: "썰매",
+    hints: [
+      "주로 겨울에 이용해요.",
+      "바퀴가 없고 바닥이 매끄러워요.",
+      "눈이나 얼음 위에서 잘 미끄러져요.",
+      "개들이 끌기도 하고, 꼬챙이로 찍어서 가기도 해요."
+    ]
+  },
+  {
+    id: 13,
+    answer: "나룻배",
+    hints: [
+      "강을 건너다니는 작은 배예요.",
+      "사공이 노를 저어서 움직여요.",
+      "사람이나 작은 짐을 싣고 강 건너 마을로 가요.",
+      "줄을 잡아당겨서 건너기도 해요."
+    ]
+  },
+  {
+    id: 14,
+    answer: "증기 기관차",
+    hints: [
+      "철로 위를 달려요.",
+      "석탄을 떼서 물을 끓여 움직여요.",
+      "칙칙폭폭 소리를 내요.",
+      "머리 부분에서 하얀 증기를 내뿜어요."
+    ]
+  },
+  {
+    id: 15,
+    answer: "당나귀",
+    hints: [
+      "말이랑 비슷하게 생겼지만 조금 더 작아요.",
+      "귀가 길쭉해요.",
+      "힘이 세서 무거운 짐을 잘 날라요.",
+      "고집이 세다는 이야기가 있어요."
+    ]
+  },
+  {
+    id: 16,
+    answer: "자전거",
+    hints: [
+      "바퀴가 두 개예요.",
+      "사람의 다리 힘으로 움직여요.",
+      "페달을 밟으면 체인이 돌아가요.",
+      "넘어지지 않으려면 중심을 잘 잡아야 해요."
+    ]
+  },
+  {
+    id: 17,
+    answer: "열기구",
+    hints: [
+      "하늘을 날아요.",
+      "커다란 풍선 주머니가 있어요.",
+      "뜨거운 공기를 채워서 위로 떠올라요.",
+      "사람이 타는 바구니가 매달려 있어요."
+    ]
+  },
+  {
+    id: 18,
+    answer: "낙타",
+    hints: [
+      "사막에서 주로 이용해요.",
+      "등에 혹이 나 있어요.",
+      "물을 오랫동안 마시지 않고도 걸을 수 있어요.",
+      "'사막의 배'라고 불려요."
+    ]
+  },
+  {
+    id: 19,
+    answer: "거북선",
+    hints: [
+      "우리나라의 자랑스러운 군함이에요.",
+      "이순신 장군님이 만들었어요.",
+      "등에 뾰족한 송곳이 꽂혀 있어요.",
+      "용머리에서 연기를 뿜어 적을 겁줬어요."
+    ]
+  },
+  {
+    id: 20,
+    answer: "가마니(또는 짚신)",
+    hints: [
+      "이것은 교통수단이라기보다 도구에 가까워요.",
+      "짚으로 만들었어요.",
+      "옛날 사람들은 이것을 신고 걸어 다녔어요.",
+      "먼 길을 갈 때 여러 켤레를 챙겨 갔어요. (정답: 짚신)"
+    ]
+  }
+];
+
+export default function TransportQuiz() {
+  const [gameStatus, setGameStatus] = useState('start'); // start, playing, end
+  const [currentQIndex, setCurrentQIndex] = useState(0);
+  
+  // step 관리:
+  // 0: 문제 시작 대기 (문제 번호 보여주기)
+  // 1: 힌트 1
+  // 2: 힌트 2
+  // 3: 힌트 3
+  // 4: 힌트 4
+  // 5: 정답은? (모든 힌트 숨김)
+  // 6: 정답 공개
+  const [step, setStep] = useState(0);
+
+  const currentQuestion = quizData[currentQIndex];
+
+  // 다음 단계로 이동
+  const nextStep = () => {
+    setStep(prev => prev + 1);
+  };
+
+  // 다음 문제로
+  const nextQuestion = () => {
+    if (currentQIndex < quizData.length - 1) {
+      setCurrentQIndex(prev => prev + 1);
+      setStep(0); // 다음 문제 준비 상태로
+    } else {
+      setGameStatus('end');
+    }
+  };
+
+  // 게임 재시작
+  const restartGame = () => {
+    setCurrentQIndex(0);
+    setStep(0);
+    setGameStatus('playing');
+  };
+
+  // 시작 화면
+  if (gameStatus === 'start') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-amber-50 p-4 font-sans text-gray-800">
+        <div className="bg-white p-10 rounded-3xl shadow-xl border-4 border-amber-200 max-w-2xl w-full text-center transform transition-all hover:scale-105 duration-300">
+          <div className="flex justify-center mb-6">
+            <div className="bg-amber-100 p-4 rounded-full">
+              <RotateCcw size={48} className="text-amber-600" />
+            </div>
+          </div>
+          <h1 className="text-4xl md:text-5xl font-bold text-amber-900 mb-6">
+            옛날 교통수단<br />알아맞히기
+          </h1>
+          <p className="text-xl text-gray-600 mb-10 leading-relaxed">
+            힌트가 하나씩 나옵니다.<br/>
+            4번째 힌트 뒤에 정답을 맞춰보세요!
+          </p>
+          <button 
+            onClick={() => setGameStatus('playing')}
+            className="bg-amber-500 hover:bg-amber-600 text-white text-2xl font-bold py-4 px-12 rounded-full shadow-lg transition-all transform hover:-translate-y-1 flex items-center justify-center mx-auto gap-2"
+          >
+            <Play fill="currentColor" />
+            수업 시작하기
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 종료 화면
+  if (gameStatus === 'end') {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-amber-50 p-4">
+        <div className="bg-white p-10 rounded-3xl shadow-xl border-4 border-amber-200 max-w-2xl w-full text-center">
+          <div className="flex justify-center mb-6">
+            <Star size={60} className="text-yellow-400 fill-current animate-spin-slow" />
+          </div>
+          <h1 className="text-4xl font-bold text-amber-900 mb-6">모두 참 잘했어요!</h1>
+          <p className="text-xl text-gray-600 mb-8">
+            옛날 교통수단 박사가 되었네요.<br />
+            오늘 배운 내용을 잘 기억해주세요.
+          </p>
+          <button 
+            onClick={restartGame}
+            className="bg-amber-500 hover:bg-amber-600 text-white text-xl font-bold py-3 px-8 rounded-full shadow-lg transition-all"
+          >
+            처음부터 다시 하기
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // 메인 콘텐츠 렌더링 함수
+  const renderContent = () => {
+    // 0단계: 문제 번호 대기 화면
+    if (step === 0) {
+      return (
+        <div className="flex flex-col items-center justify-center h-full animate-fadeIn">
+          <span className="text-3xl text-slate-400 mb-4 font-bold">준비되셨나요?</span>
+          <h2 className="text-6xl font-black text-white drop-shadow-md">
+            제 {currentQIndex + 1} 번 문제
+          </h2>
+          <p className="mt-8 text-xl text-amber-200 animate-pulse">첫 번째 힌트를 보려면 버튼을 누르세요</p>
+        </div>
+      );
+    }
+
+    // 1~4단계: 힌트 보여주기 (하나씩만)
+    if (step >= 1 && step <= 4) {
+      return (
+        <div className="flex flex-col items-center justify-center h-full w-full px-4 animate-slideIn">
+          <div className="flex items-center gap-3 mb-6">
+             <span className="bg-amber-500 text-white text-xl font-bold px-4 py-1 rounded-full shadow-md">
+               힌트 {step}
+             </span>
+          </div>
+          <div className="bg-white/10 backdrop-blur-md text-white text-3xl md:text-5xl font-bold p-10 rounded-3xl border border-white/20 w-full text-center shadow-xl leading-relaxed min-h-[300px] flex items-center justify-center">
+            {currentQuestion.hints[step - 1]}
+          </div>
+        </div>
+      );
+    }
+
+    // 5단계: 정답은? (힌트 숨김)
+    if (step === 5) {
+      return (
+        <div className="flex flex-col items-center justify-center h-full animate-popIn">
+          <HelpCircle size={100} className="text-amber-400 mb-6 animate-bounce" />
+          <h2 className="text-6xl md:text-7xl font-black text-white drop-shadow-lg tracking-tighter">
+            정답은?
+          </h2>
+          <p className="mt-6 text-2xl text-slate-300 font-medium">큰 소리로 외쳐보세요!</p>
+        </div>
+      );
+    }
+
+    // 6단계: 정답 공개
+    if (step === 6) {
+      return (
+        <div className="flex flex-col items-center justify-center h-full animate-scaleUp">
+          <div className="bg-amber-100 p-12 rounded-full mb-6 shadow-inner">
+            <CheckCircle size={80} className="text-green-600" />
+          </div>
+          <h2 className="text-6xl md:text-7xl font-black text-white drop-shadow-lg text-center leading-tight">
+            {currentQuestion.answer}
+          </h2>
+        </div>
+      );
+    }
+  };
+
+  // 버튼 렌더링
+  const renderButton = () => {
+    if (step === 0) {
+      return (
+        <button onClick={nextStep} className="bg-blue-500 hover:bg-blue-600 text-white text-2xl font-bold py-4 px-12 rounded-2xl shadow-lg w-full max-w-md transition-transform active:scale-95">
+          첫 번째 힌트 보기
+        </button>
+      );
+    }
+    if (step < 4) {
+      return (
+        <button onClick={nextStep} className="bg-blue-500 hover:bg-blue-600 text-white text-2xl font-bold py-4 px-12 rounded-2xl shadow-lg w-full max-w-md transition-transform active:scale-95 flex items-center justify-center gap-2">
+          <span>다음 힌트 ({step}/4)</span>
+          <ChevronRight />
+        </button>
+      );
+    }
+    if (step === 4) {
+      return (
+        <button onClick={nextStep} className="bg-indigo-500 hover:bg-indigo-600 text-white text-2xl font-bold py-4 px-12 rounded-2xl shadow-lg w-full max-w-md transition-transform active:scale-95">
+          정답 맞춰보기!
+        </button>
+      );
+    }
+    if (step === 5) {
+      return (
+        <button onClick={nextStep} className="bg-red-500 hover:bg-red-600 text-white text-2xl font-bold py-4 px-12 rounded-2xl shadow-lg w-full max-w-md transition-transform active:scale-95">
+          정답 공개!
+        </button>
+      );
+    }
+    if (step === 6) {
+      return (
+        <button onClick={nextQuestion} className="bg-emerald-500 hover:bg-emerald-600 text-white text-2xl font-bold py-4 px-12 rounded-2xl shadow-lg w-full max-w-md transition-transform active:scale-95 flex items-center justify-center gap-2">
+          <span>{currentQIndex < quizData.length - 1 ? '다음 문제' : '결과 보기'}</span>
+          <ChevronRight size={32} />
+        </button>
+      );
+    }
+  };
+
+  // 배경색 동적 변경 (단계별 분위기 전환)
+  const getBgColor = () => {
+    if (step === 5) return "bg-slate-900"; // 정답은? 단계에서 어둡게 집중
+    if (step === 6) return "bg-green-600"; // 정답 공개 시 밝은 녹색 계열
+    return "bg-slate-800"; // 기본 칠판색
+  };
+
+  return (
+    <div className="flex flex-col items-center min-h-screen bg-slate-100 p-4 md:p-8">
+      {/* 상단 진행바 */}
+      <div className="w-full max-w-5xl flex justify-between items-center mb-6 bg-white px-8 py-4 rounded-full shadow-sm">
+        <span className="font-bold text-slate-600 text-2xl">문제 {currentQIndex + 1} / {quizData.length}</span>
+        <div className="flex gap-2">
+          {/* 단계 표시기 */}
+          {[1, 2, 3, 4].map((i) => (
+            <div 
+              key={i} 
+              className={`h-4 w-4 rounded-full transition-all duration-300 ${
+                step >= i && step < 5 ? 'bg-amber-500 scale-125' : 'bg-gray-200'
+              }`}
+            />
+          ))}
+          <div className={`h-4 w-4 rounded-full transition-all duration-300 ml-2 ${step >= 5 ? 'bg-red-500 scale-125' : 'bg-gray-200'}`} />
+        </div>
+      </div>
+
+      {/* 메인 디스플레이 영역 */}
+      <div className={`w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden border-4 border-slate-300 min-h-[500px] flex flex-col transition-colors duration-700 ${getBgColor()}`}>
+        
+        {/* 콘텐츠 영역 */}
+        <div className="flex-grow flex flex-col justify-center items-center p-8 relative min-h-[400px]">
+          {/* 장식용 테두리 */}
+          <div className="absolute top-0 left-0 w-full h-4 bg-black opacity-20"></div>
+          
+          {renderContent()}
+        </div>
+
+        {/* 컨트롤 버튼 영역 */}
+        <div className="p-8 bg-white border-t border-gray-200 flex justify-center items-center">
+          {renderButton()}
+        </div>
+      </div>
+      
+      <div className="mt-8 text-slate-400 font-medium">
+        선생님 팁: 아이들이 충분히 생각할 시간을 주신 후 버튼을 눌러주세요.
+      </div>
+
+      <style>{`
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 80% { transform: scale(1.1); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes scaleUp { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+        .animate-fadeIn { animation: fadeIn 0.5s ease-out; }
+        .animate-slideIn { animation: slideIn 0.5s ease-out; }
+        .animate-popIn { animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        .animate-scaleUp { animation: scaleUp 0.5s ease-out; }
+      `}</style>
+    </div>
+  );
+}
